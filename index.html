@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Morristown, NJ — Tap Water Quality Report | TownWaterCheck</title>
+  <meta name="description" content="Deep Dive tap water quality report for Morristown, NJ. Grade: C-. Analysis of PFAS, heavy metals, and other contaminants based on 2024 data." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- html2pdf for PDF download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --deep-blue: #004f80;
+      --medium-blue: #006FAC;
+      --light-blue: #119DD9;
+      --green: #2BB24B;
+      --bg-light: #E8F6FD;
+      --text-dark: #1a1a2e;
+      --text-mid: #444;
+      --text-light: #fff;
+      --grade-color: #E9A820;
+      --section-gap: 3.5rem;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--text-dark);
+      background: #f9fbfd;
+    }
+
+    h1, h2, h3, h4, .section-label {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* ===== TOOLBAR ===== */
+    .toolbar {
+      background: var(--deep-blue);
+      color: #fff;
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .toolbar a { color: #cee8ff; text-decoration: none; font-weight: 600; }
+    .toolbar a:hover { color: #fff; text-decoration: underline; }
+    .toolbar-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .toolbar-logo { height: 32px; object-fit: contain; margin-right: 0.5rem; vertical-align: middle; background: #fff; padding: 2px 5px; border-radius: 3px; }
+    /* ===== MID-REPORT LOGO DIVIDER ===== */
+    .logo-divider {
+      text-align: center;
+      margin: 2.8rem 0 0;
+      opacity: 0.18;
+    }
+    .logo-divider img { height: 38px; object-fit: contain; background: #fff; padding: 3px 7px; border-radius: 4px; }
+    .btn-action {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 0.38rem 0.9rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: background 0.2s;
+    }
+    .btn-action:hover { background: #23993d; }
+    .btn-email { background: var(--medium-blue); }
+    .btn-email:hover { background: var(--deep-blue); }
+
+    /* ===== MAIN WRAPPER ===== */
+    .report-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1rem 4rem;
+    }
+
+    /* ===== SECTION SPACING ===== */
+    .report-section {
+      margin-top: var(--section-gap);
+      padding-top: 1rem;
+    }
+
+    .section-label {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--deep-blue);
+      border-bottom: 3px solid var(--light-blue);
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== HERO / SECTION 1 ===== */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      overflow: hidden;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+    }
+    .hero img.hero-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      min-height: 340px;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,79,128,0.72) 0%, rgba(0,111,172,0.55) 60%, rgba(0,0,0,0.25) 100%);
+    }
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2rem 2.5rem;
+    }
+    .hero-logo {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.5rem;
+      height: 52px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px 8px;
+      border-radius: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .hero-muni {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      line-height: 1.15;
+    }
+    .hero-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem;
+      color: #cee8ff;
+      font-weight: 600;
+      margin-top: 0.3rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .hero-grade-row {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .hero-grade-badge {
+      background: var(--grade-color);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      letter-spacing: 0.04em;
+    }
+    .hero-grade-text {
+      color: #e8f6fd;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .hero-date {
+      position: absolute;
+      bottom: 1rem;
+      right: 1.5rem;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.75);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* ===== REPORT CARD ===== */
+    .report-card-wrap {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .report-card-img-col {
+      flex: 0 0 220px;
+      position: relative;
+    }
+    .report-card-img-col img {
+      width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    /* Grade overlay on the report card image */
+    .report-card-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+    }
+    .report-card-muni-text {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #004f80;
+      white-space: nowrap;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+    .report-card-grade-text {
+      position: absolute;
+      top: 47%;
+      left: 24%;
+      transform: translate(-50%, -50%);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #1a1a1a;
+      letter-spacing: 0.02em;
+    }
+    .report-card-text-col {
+      flex: 1;
+      min-width: 240px;
+    }
+    .verdict-intro {
+      font-size: 1.07rem;
+      line-height: 1.75;
+      color: var(--text-dark);
+    }
+    .disclaimer-box {
+      background: var(--bg-light);
+      border-left: 4px solid var(--light-blue);
+      padding: 0.9rem 1.1rem;
+      border-radius: 0 6px 6px 0;
+      margin-top: 1.2rem;
+      font-size: 0.88rem;
+      color: #3a5a7a;
+      line-height: 1.6;
+    }
+    .why-care-box {
+      background: #fff;
+      border: 1px solid #c8e4f5;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin-top: 1.4rem;
+    }
+    .why-care-box h3 {
+      font-size: 1.1rem;
+      color: var(--medium-blue);
+      margin-bottom: 0.6rem;
+    }
+
+    /* ===== DATA BANNER ===== */
+    .data-banner {
+      background: var(--deep-blue);
+      color: #cee8ff;
+      text-align: center;
+      padding: 0.45rem 1rem;
+      font-size: 0.8rem;
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 0.04em;
+      margin-top: 1.5rem;
+      border-radius: 4px;
+    }
+
+    /* ===== FULL-WIDTH IMAGE ===== */
+    .full-img {
+      width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      margin: 1.2rem 0;
+      display: block;
+    }
+    .img-caption {
+      font-size: 0.8rem;
+      color: #6a8aaa;
+      text-align: center;
+      margin-top: -0.8rem;
+      margin-bottom: 1rem;
+      font-style: italic;
+    }
+
+    /* ===== GOOD NEWS BOX ===== */
+    .good-news-box {
+      background: linear-gradient(135deg, #e8f9ed 0%, #d4f1dc 100%);
+      border: 1.5px solid var(--green);
+      border-radius: 10px;
+      padding: 1.3rem 1.6rem;
+      margin-top: 1.2rem;
+    }
+    .good-news-box .gn-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+    .water-quote {
+      background: var(--bg-light);
+      border-left: 4px solid var(--light-blue);
+      padding: 1rem 1.2rem;
+      margin-top: 1.6rem;
+      border-radius: 0 6px 6px 0;
+      font-style: italic;
+      color: var(--medium-blue);
+      font-size: 1rem;
+    }
+
+    /* ===== CONTAMINANT HIGHLIGHT PILLS ===== */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .pill-red   { background: #ffe0e0; color: #b00020; border: 1px solid #f5c2c7; }
+    .pill-amber { background: #fff3cd; color: #856404; border: 1px solid #ffd06b; }
+    .pill-green { background: #d4f1dc; color: #1a6b35; border: 1px solid #a3dbb0; }
+    .pill-blue  { background: #d0ebff; color: #00407a; border: 1px solid #8ecdf5; }
+
+    /* ===== CHART SECTIONS ===== */
+    .chart-section {
+      background: #fff;
+      border: 1px solid #d0e8f5;
+      border-radius: 10px;
+      padding: 1.4rem 1.4rem 1rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 2px 10px rgba(0,79,128,0.06);
+    }
+    .chart-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      margin-bottom: 0.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .chart-subtitle {
+      font-size: 0.78rem;
+      color: #6a8aaa;
+      font-style: italic;
+      margin-bottom: 0.6rem;
+      font-family: 'Source Sans 3', sans-serif;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 260px;
+    }
+
+    /* ===== MCL REFERENCE LINE LEGEND ===== */
+    .mcl-legend {
+      font-size: 0.8rem;
+      color: #6a8aaa;
+      margin-top: 0.5rem;
+      text-align: right;
+    }
+    .mcl-legend span {
+      display: inline-block;
+      width: 24px;
+      height: 3px;
+      background: #cc0000;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    /* ===== MUNICIPALITY COMPARISON ===== */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+    .comparison-table th {
+      background: var(--deep-blue);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      padding: 0.55rem 0.8rem;
+      text-align: left;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+    }
+    .comparison-table td {
+      padding: 0.5rem 0.8rem;
+      border-bottom: 1px solid #d5e8f5;
+    }
+    .comparison-table tr:nth-child(even) td { background: var(--bg-light); }
+    .comparison-table tr.highlight-row td { background: #d0ebff; font-weight: 700; }
+    .grade-cell {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .grade-a  { color: #1a6b35; }
+    .grade-b  { color: #006FAC; }
+    .grade-c  { color: #856404; }
+    .grade-d  { color: #cc5500; }
+    .grade-f  { color: #b00020; }
+
+    /* ===== FILTER SECTION ===== */
+    .filter-box {
+      background: var(--bg-light);
+      border: 1.5px solid var(--light-blue);
+      border-radius: 10px;
+      padding: 1.3rem 1.6rem;
+      margin-top: 1.2rem;
+    }
+    .filter-img-wrap img {
+      width: 100%;
+      max-width: 520px;
+      display: block;
+      margin: 1rem auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    /* ===== NOTES SECTION ===== */
+    .notes-list {
+      list-style: none;
+      counter-reset: note-counter;
+      margin-top: 0.8rem;
+    }
+    .notes-list li {
+      counter-increment: note-counter;
+      padding: 0.5rem 0 0.5rem 2.2rem;
+      position: relative;
+      font-size: 0.9rem;
+      color: #4a6a8a;
+      border-bottom: 1px solid #d5e8f5;
+      line-height: 1.6;
+    }
+    .notes-list li::before {
+      content: counter(note-counter) ".";
+      position: absolute;
+      left: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      color: var(--medium-blue);
+    }
+
+    /* ===== SHARED REPORT NOTE ===== */
+    .shared-note {
+      background: #fff8e1;
+      border: 1.5px solid #ffd06b;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin-top: 1.4rem;
+      font-size: 0.9rem;
+      color: #5c4900;
+    }
+    .shared-note strong { color: #856404; }
+
+    /* ===== CLOSING ===== */
+    .closing {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+    }
+    .footer {
+      background: var(--deep-blue);
+      color: #cee8ff;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      margin-top: 3rem;
+      font-size: 0.82rem;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .footer a { color: #8ecdf5; text-decoration: none; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .hero-muni { font-size: 1.5rem; }
+      .report-card-wrap { flex-direction: column; }
+      .report-card-img-col { flex: 0 0 auto; width: 180px; }
+    }
+
+    /* ===== PRINT STYLES ===== */
+    @media print {
+      .toolbar { display: none; }
+      .report-wrapper { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== STICKY TOOLBAR ===== -->
+<div class="toolbar" id="toolbar">
+  <div>
+    <a href="https://www.townwatercheck.com">TownWaterCheck.com</a>
+    &nbsp;|&nbsp; Morristown, NJ &nbsp;·&nbsp; Tap Water Quality Report &nbsp;·&nbsp; 2025
+  </div>
+  <div class="toolbar-actions">
+    <img class="toolbar-logo" src="images/Logo-TWC.png" alt="TownWaterCheck" />
+    <button class="btn-action" onclick="downloadPDF()">&#8595; Download PDF</button>
+    <button class="btn-action btn-email" onclick="emailReport()">&#9993; Email Report</button>
+  </div>
+</div>
+
+<!-- ===== REPORT CONTENT ===== -->
+<div class="report-wrapper" id="report-content">
+
+  <!-- ========== SECTION 1: HERO / INTRODUCTION ========== -->
+  <div class="hero">
+    <img class="hero-bg" src="images/morristown-image1.png" alt="Illustrated town center scene typical of Morristown, NJ" />
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <img class="hero-logo" src="images/Logo-TWC.png" alt="TownWaterCheck" />
+      <div class="hero-muni">Morristown, NJ</div>
+      <div class="hero-sub">Tap Water Quality Report &ndash; Our Deep Dive</div>
+      <div class="hero-grade-row">
+        <div class="hero-grade-badge">Tap Water Grade: C- &nbsp;(Fair)</div>
+      </div>
+    </div>
+    <div class="hero-date">Report Date: April 16, 2026</div>
+  </div>
+  <div class="img-caption" style="margin-top:0.5rem;">Historic Morristown, NJ, where colonial heritage meets a thriving modern town center.</div>
+
+  <!-- ========== SECTION 2: VERDICT ========== -->
+  <div class="report-section" id="verdict">
+    <div class="section-label">Verdict</div>
+
+    <div class="report-card-wrap">
+      <div class="report-card-img-col">
+        <img src="images/report-card-blank.png" alt="Report Card" />
+        <div class="report-card-overlay">
+          <div class="report-card-muni-text">Morristown, NJ</div>
+          <div class="report-card-grade-text">C-</div>
+        </div>
+      </div>
+      <div class="report-card-text-col">
+        <p class="verdict-intro">
+          After careful review, Morristown, NJ's tap water quality received a <strong>C- or "Fair"</strong> rating on
+          the Town Water Check index, which ranges from A to F.&nbsp; Further on,
+          we'll explain our grading system and what led us to this conclusion.&nbsp; Finally, we'll take a look at
+          how neighboring communities' tap water stacks up to Morristown, and what you, the end consumer, can do to improve it.
+        </p>
+        <div class="disclaimer-box">
+          <strong>Disclaimer:</strong> The Town Water Check grading system is our opinion, based on measured contaminant
+          levels, compared to federal EPA limits, as well as the known effects on long-term human health.&nbsp; Others may
+          reach a different conclusion.&nbsp; This report is primarily based on 2024 data.&nbsp;
+          Please consult your water provider or municipality for additional information.
+        </div>
+        <div style="margin-top:0.75rem; background:var(--deep-blue); color:#fff; font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.88rem; padding:0.55rem 1.1rem; border-radius:5px; letter-spacing:0.03em;">
+          Report produced on April 16th, 2026.
+        </div>
+      </div>
+    </div>
+
+    <div class="why-care-box">
+      <h3>Why do we care what's in our tap water?</h3>
+      <p>
+        Just like the air we breathe and the food we eat, the water we drink is a primary building block of our long-term health.
+        While municipal systems meet basic standards, many "forever chemicals" (aka PFAS) and industrial byproducts
+        aren't fully regulated yet, meaning they can build up in your body over time.
+      </p>
+      <p style="margin-top:0.7rem">
+        The good news?&nbsp; You don't need a massive renovation to protect yourself.&nbsp; There are tangible, low-cost filter
+        upgrades available right now that deliver high-quality water at 1/1,000 the cost of bottled water.&nbsp; It's the most
+        convenient and eco-friendly — no more lugging heavy plastic bottles from the store — and likely the most affordable
+        health upgrade you can make today.
+      </p>
+    </div>
+
+    <div class="data-banner">Data sources: EPA, state and local public water system data sources.</div>
+  </div>
+
+  <!-- ========== SECTION 3: SUMMARY ========== -->
+  <div class="report-section" id="summary">
+    <div class="section-label">Summary</div>
+
+    <img class="full-img" src="images/summary-image.png" alt="Water Quality Summary" />
+
+    <p>
+      <strong>Summary:</strong> Morristown is a town in northern New Jersey, in Morris County, which sources its
+      water from the Clyde Potts Reservoir (surface water treated with membrane filtration and granular activated
+      carbon), groundwater from the glacial sand and gravel aquifer and the Brunswick aquifer, and purchased
+      finished water from two regional systems: one drawing from Morris County groundwater wells, and another
+      blending surface water from the Passaic and Pompton Rivers and the Wanaque Reservoir in northern New Jersey.
+    </p>
+    <p style="margin-top:0.9rem">
+      The 2024 CCR (Consumer Confidence Report) confirms that Morristown is in compliance with all federal
+      and state regulated standards for 2024; no primary Maximum Contaminant Level (MCL — the legally
+      enforceable upper limit) was exceeded.&nbsp; However, PFAS ("forever chemicals") levels stand out as
+      a key concern: PFOA was detected at 9.9 ppt (parts per trillion) — roughly 2.5 times the 2024 EPA
+      limit of 4 ppt — and PFOS at 5.1 ppt, or about 1.3 times that same limit.&nbsp; These 2024 EPA
+      limits are not yet fully enforced, but they reflect the latest science on health risk.&nbsp; Additionally,
+      water treatment byproducts (trihalomethanes and haloacetic acids) were detected at moderate levels, and
+      secondary aesthetic parameters for manganese, sodium, and total dissolved solids exceeded their
+      recommended upper limits.&nbsp; The manganese spike was attributed to a temporary surface-water plant
+      restart issue and resolved quickly.&nbsp; Lead was detected at 1.3 ppb — well below the 10 ppb
+      internationally accepted health-based limit — but any detectable lead in tap water warrants attention.
+      The water is not actively fluoridated.
+    </p>
+
+    <img class="full-img" src="images/water-sources.png" alt="Water Sources" />
+    <div class="img-caption">Morristown draws water from multiple surface and groundwater sources across northern New Jersey.</div>
+  </div>
+
+  <!-- ========== SECTION 4: GOOD NEWS ========== -->
+  <div class="report-section" id="good-news">
+    <div class="section-label">Good News</div>
+
+    <div class="good-news-box">
+      <div class="gn-label">&#10003; Bright Spots</div>
+      <p>
+        Let's share some good news.&nbsp; Morristown's water showed no detectable mercury, cadmium, or
+        volatile organic compounds.&nbsp; All biological and radiological contaminants were either undetectable
+        or comfortably within EPA limits — radium, for example, was measured at 2.7 pCi/L, well under
+        the 5 pCi/L MCL.&nbsp; Lead, at 1.3 ppb, was among the lower readings seen in Morris County.&nbsp;
+        Nitrate, arsenic, chromium, barium, and turbidity were all at modest fractions of their respective
+        EPA limits.&nbsp; The water system has also completed a full Service Line Inventory and is actively working
+        toward lead pipe identification and replacement.
+      </p>
+    </div>
+
+    <div class="water-quote">
+      "Without water, life is not possible.&nbsp; It's needed for transporting and dissolving nutrients,
+      maintaining body temperature as well as our very shape.&nbsp; In fact, humans are about 60% water.
+      Drinking quality water is as important for health and longevity as breathing clean air and eating well."
+    </div>
+  </div>
+
+  <!-- ========== SECTION 5: HEAVY METALS ========== -->
+  <div class="report-section" id="heavy-metals">
+    <div class="section-label">Heavy Metals</div>
+
+    <p>
+      Among the most common and concerning contaminants in tap water are a group known as "heavy metals",
+      including Lead, Arsenic, Chromium, Mercury and Cadmium.&nbsp; So harmful are these toxic substances to
+      human health that the EPA limits their presence in tap water to between two and one hundred parts per
+      billion, the equivalent of one drop in a large hot tub.
+    </p>
+
+    <img class="full-img" src="images/heavy-metals-5.png" alt="The Big Five Heavy Metals" />
+    <img class="full-img" src="images/heavy-metals-chart.png" alt="Heavy Metals Sources and Effects" />
+
+    <h3 style="font-size:1.15rem; color:var(--deep-blue); margin: 1.2rem 0 0.7rem;">Heavy Metals in Morristown</h3>
+
+    <p>
+      In Morristown, both <strong>Mercury</strong> and <strong>Cadmium</strong> — two of the most acutely
+      toxic heavy metals — were not detected.&nbsp; <strong>Arsenic</strong> was found only at a trace level
+      of 0.5 ppb, which is 5% of the federal EPA limit of 10 ppb — essentially negligible.
+    </p>
+    <p style="margin-top:0.8rem">
+      Less inspiring, but not catastrophic, was the detection of <strong>Lead</strong> at 1.3 ppb
+      (13% of the 10 ppb internationally accepted limit) and <strong>Chromium</strong> at 2.3 ppb
+      (2.3% of the 100 ppb EPA MCL) — both measurably present, yet well within current limits.&nbsp;
+      <strong>Barium</strong> was also found at 0.12 ppm (6% of the 2 ppm MCL).&nbsp; All were
+      within EPA limits.
+    </p>
+    <p style="margin-top:0.8rem">
+      However, the ultimate goal for lead is zero.&nbsp; Note that we use a stricter,
+      internationally accepted 10 ppb, not 15 ppb, as the limit for lead.
+    </p>
+
+    <div class="pill-row">
+      <span class="pill pill-green">Lead: 1.3 ppb — 13% of limit</span>
+      <span class="pill pill-green">Arsenic: 0.5 ppb — 5% of limit</span>
+      <span class="pill pill-green">Chromium: 2.3 ppb — 2% of limit</span>
+      <span class="pill pill-green">Mercury: Not Detected</span>
+      <span class="pill pill-green">Cadmium: Not Detected</span>
+    </div>
+
+    <!-- Heavy Metals Chart -->
+    <div class="chart-section" id="heavy-metals-chart-section">
+      <div class="chart-title">Heavy Metals — % of EPA Limit (MCL)</div>
+      <div class="chart-subtitle">Based on samples recorded in 2024.</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="heavyMetalsChart"></canvas>
+      </div>
+      <div class="mcl-legend"><span></span>100% = EPA Limit (MCL)</div>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 6: PFAS ========== -->
+  <div class="report-section" id="pfas">
+    <div class="section-label">PFAS ("Forever Chemicals")</div>
+
+    <p>
+      Not to be outdone by nature, man himself has created nearly indestructible "Forever Chemicals" or
+      PFAS (per- and polyfluoroalkyl substances).&nbsp; In the 1930s, chemists had the "bright idea" of
+      bonding Carbon, the element of life, to Fluorine, among the most reactive of elements.
+      Non-stick pans, water-resistant clothing, industrial fire retardant were the result.&nbsp; But, was it worth it?
+    </p>
+
+    <img class="full-img" src="images/pfas-graphic.png" alt="PFAS Forever Chemicals" />
+
+    <h3 style="font-size:1.15rem; color:var(--deep-blue); margin: 1.2rem 0 0.7rem;">PFAS in Morristown</h3>
+
+    <p>
+      The new EPA limits on PFAS used in this report are currently being debated as to when and whether
+      to actually implement them.
+    </p>
+
+    <p style="margin-top:0.8rem">
+      Morristown's tap water <strong>exceeded these PFAS limits</strong>, which was a key contributing
+      factor towards their C- grade, but they are not currently legally enforceable.
+    </p>
+
+    <div class="pill-row">
+      <span class="pill pill-red">PFOA: 9.9 ppt — 248% of 4 ppt EPA limit</span>
+      <span class="pill pill-red">PFOS: 5.1 ppt — 128% of 4 ppt EPA limit</span>
+      <span class="pill pill-amber">PFHxS: 7.0 ppt — 70% of 10 ppt EPA limit</span>
+    </div>
+
+    <p style="margin-top:1rem">
+      Relatively recent discoveries that even miniscule PPT (parts per trillion — roughly one drop in
+      20 Olympic-size swimming pools) levels of PFAS are harmful, and the resulting legislation, have
+      created a very challenging situation for water supply companies, since commercial filtration
+      infrastructure cannot be changed overnight.
+    </p>
+    <p style="margin-top:0.8rem">
+      Note that to be consistent, we use the 2024 EPA limits, rather than state or local limits.&nbsp;
+      These 2024 EPA limits are not yet enforceable and their implementation date has varied.&nbsp; In
+      fact, for many types of PFAS, the desired limit is zero or undetectable.
+    </p>
+    <p style="margin-top:0.8rem">
+      PFAS have been known to compromise the immune system, increase cholesterol levels, cause
+      developmental issues in children, and increase certain cancer rates.
+    </p>
+
+    <!-- PFAS Chart -->
+    <div class="chart-section" id="pfas-chart-section">
+      <div class="chart-title">PFAS Levels — % of EPA Limit (MCL)</div>
+      <div class="chart-subtitle">Based on samples recorded in 2024.</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="pfasChart"></canvas>
+      </div>
+      <div class="mcl-legend"><span></span>100% = EPA Limit (MCL)</div>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 7: OTHER CONTAMINANTS ========== -->
+  <div class="report-section" id="other-contaminants">
+    <div class="section-label">Other Contaminants</div>
+
+    <p>
+      No other contaminants in Morristown's water supply exceeded their primary EPA MCL (Maximum Contaminant
+      Level).&nbsp; However, several contaminants were detected at notable fractions of their limits or
+      exceeded recommended non-enforceable secondary standards:
+    </p>
+
+    <ul style="margin: 0.9rem 0 0.9rem 1.5rem; line-height:1.8;">
+      <li><strong>Total Trihalomethanes (TTHMs):</strong> 46.5 ppb — 58% of the 80 ppb MCL.&nbsp; These are byproducts formed when chlorine used for disinfection reacts with natural organic matter in source water.</li>
+      <li><strong>Haloacetic Acids (HAA5):</strong> 34.5 ppb — 58% of the 60 ppb MCL.&nbsp; Also a disinfection byproduct.</li>
+      <li><strong>Nitrate:</strong> 3.9 ppm — 39% of the 10 ppm MCL.&nbsp; Primarily from road runoff and natural deposits.</li>
+      <li><strong>Radium:</strong> 2.7 pCi/L — 54% of the 5 pCi/L MCL.&nbsp; Naturally occurring radioactive mineral.</li>
+      <li><strong>Manganese:</strong> 120 ppb — exceeded the secondary aesthetic standard of 50 ppb.&nbsp; The CCR notes this was a temporary spike immediately after a surface-water plant restart; follow-up sampling confirmed levels returned below the limit the next day.</li>
+      <li><strong>Total Dissolved Solids (TDS):</strong> 690 ppm — exceeded the secondary recommended limit of 500 ppm, largely due to road de-icing salt.</li>
+      <li><strong>Sodium:</strong> 64 ppm — exceeded the secondary recommended limit of 50 ppm.&nbsp; Persons on sodium-restricted diets should consult their healthcare provider.</li>
+      <li><strong>Chlorine (residual):</strong> 1.52 ppm — 38% of the 4 ppm MCL.&nbsp; Used as a disinfectant; well within limits.</li>
+    </ul>
+
+    <!-- Other Contaminants Chart -->
+    <div class="chart-section" id="other-chart-section">
+      <div class="chart-title">Other Contaminants — % of EPA Limit or Recommended Standard</div>
+      <div class="chart-subtitle">Based on samples recorded in 2024.</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="otherChart"></canvas>
+      </div>
+      <div class="mcl-legend"><span></span>100% = EPA MCL or Secondary Standard</div>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 8: GRADING SYSTEM ========== -->
+  <div class="report-section" id="grading">
+    <div class="section-label">Understanding Our Grading System</div>
+
+    <p>
+      To better understand our grading system, think of H₂O or water as nature's masterpiece.&nbsp; Marking
+      it up, or adding contaminants, generally diminishes its quality.&nbsp; Purer water — or at least water
+      within all EPA limits — will result in a better grade.&nbsp; Note that there are a few exceptions to the
+      "less is more" rule.&nbsp; Fluoride, in the right quantity, can contribute to long-term dental health,
+      especially in children.&nbsp; Calcium, magnesium and potassium are also important nutrients.&nbsp;
+      Note that these nutrients can also be obtained with a balanced diet, or in the case of fluoride,
+      by using a fluoridated toothpaste.
+    </p>
+
+    <img class="full-img" src="images/mona-lisa.png" alt="Grading System - Mona Lisa Analogy" style="max-width:480px; margin:1.2rem auto;" />
+
+    <p style="margin-top: 1rem">
+      The more toxic the contaminant, in greater quantity, the lower the grade.&nbsp; Multiple contaminants
+      further affect the grade.&nbsp; For instance, water containing both lead and arsenic would result in a
+      worse grade than having either, individually.&nbsp; In Morristown's case, elevated PFOA and PFOS —
+      both above the 2024 EPA limits — combined with moderate levels of TTHMs, HAA5, radium, nitrate, and
+      secondary exceedances, collectively produced the C- grade.
+    </p>
+
+    <!-- Grade Scale Visual -->
+    <div style="margin-top:1.4rem; background:#fff; border:1px solid #d0e8f5; border-radius:8px; padding:1rem 1.2rem;">
+      <div style="font-family:'Montserrat',sans-serif; font-size:0.82rem; font-weight:700; color:var(--deep-blue); margin-bottom:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">Town Water Check Grade Scale</div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.4rem; font-family:'Montserrat',sans-serif; font-size:0.8rem; font-weight:700;">
+        <span style="background:#d4f1dc;color:#1a6b35;padding:0.2rem 0.6rem;border-radius:4px;">A+ Excellent</span>
+        <span style="background:#d4f1dc;color:#1a6b35;padding:0.2rem 0.6rem;border-radius:4px;">A Excellent</span>
+        <span style="background:#d4f1dc;color:#1a6b35;padding:0.2rem 0.6rem;border-radius:4px;">A- Excellent</span>
+        <span style="background:#d0ebff;color:#004f80;padding:0.2rem 0.6rem;border-radius:4px;">B+ Good</span>
+        <span style="background:#d0ebff;color:#004f80;padding:0.2rem 0.6rem;border-radius:4px;">B Good</span>
+        <span style="background:#d0ebff;color:#004f80;padding:0.2rem 0.6rem;border-radius:4px;">B- Good</span>
+        <span style="background:#fff3cd;color:#856404;padding:0.2rem 0.6rem;border-radius:4px;">C+ Fair</span>
+        <span style="background:#fff3cd;color:#856404;padding:0.2rem 0.6rem;border-radius:4px;">C Fair</span>
+        <span style="background:#ffd9a0;color:#7a3800;padding:0.2rem 0.6rem;border-radius:4px;font-weight:900;outline:2px solid #cc5500;">C- Fair ← Morristown</span>
+        <span style="background:#ffe0c8;color:#cc5500;padding:0.2rem 0.6rem;border-radius:4px;">D+ Subpar</span>
+        <span style="background:#ffe0c8;color:#cc5500;padding:0.2rem 0.6rem;border-radius:4px;">D Subpar</span>
+        <span style="background:#ffe0c8;color:#cc5500;padding:0.2rem 0.6rem;border-radius:4px;">D- Subpar</span>
+        <span style="background:#ffe0e0;color:#b00020;padding:0.2rem 0.6rem;border-radius:4px;">F Poor</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mid-report logo divider -->
+  <div class="logo-divider">
+    <img src="images/Logo-TWC.png" alt="TownWaterCheck" />
+  </div>
+
+  <!-- ========== SECTION 9: MUNICIPALITY COMPARISON ========== -->
+  <div class="report-section" id="comparison">
+    <div class="section-label">Municipality Comparison</div>
+
+    <p>
+      Morristown's tap water quality was <strong>better than the Morris County average</strong>, with a C- grade
+      or "Fair" rating.&nbsp; Many municipalities in the county share similar or lower grades due to regional
+      PFAS contamination in source water shared across interconnected systems.
+    </p>
+    <p style="margin-top:0.8rem">
+      <strong>Chatham Borough</strong>, NJ, with lower levels of key contaminants, received an <strong>A-</strong>
+      grade or "Excellent" rating and had the lowest recorded level of concerning tap water contaminants
+      among the municipalities evaluated in Morris County.
+    </p>
+
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Municipality</th>
+          <th style="text-align:center;">Grade</th>
+          <th>Rating</th>
+          <th>Key Drivers</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Chatham Borough</td>
+          <td class="grade-cell grade-a">A-</td>
+          <td>Excellent</td>
+          <td>PFOA near limit; lead very low; clean overall</td>
+        </tr>
+        <tr>
+          <td>Boonton Town</td>
+          <td class="grade-cell grade-c">C</td>
+          <td>Fair</td>
+          <td>PFAS, elevated TTHMs</td>
+        </tr>
+        <tr>
+          <td>Madison</td>
+          <td class="grade-cell grade-c">C</td>
+          <td>Fair</td>
+          <td>PFOA 8 ppt, no fluoridation</td>
+        </tr>
+        <tr>
+          <td>Florham Park</td>
+          <td class="grade-cell grade-c">C</td>
+          <td>Fair</td>
+          <td>PFOA 11.4 ppt (dominant), no fluoridation</td>
+        </tr>
+        <tr class="highlight-row">
+          <td><strong>Morristown</strong></td>
+          <td class="grade-cell grade-c"><strong>C-</strong></td>
+          <td>Fair</td>
+          <td>PFOA 9.9 ppt, PFOS 5.1 ppt above EPA limits</td>
+        </tr>
+        <tr>
+          <td>Randolph</td>
+          <td class="grade-cell grade-c">C-</td>
+          <td>Fair</td>
+          <td>PFOA/PFOS from purchased MCMUA water</td>
+        </tr>
+        <tr>
+          <td>Parsippany-Troy Hills</td>
+          <td class="grade-cell grade-c">C-</td>
+          <td>Fair</td>
+          <td>PFAS, regional contamination</td>
+        </tr>
+        <tr>
+          <td>Mountain Lakes</td>
+          <td class="grade-cell grade-d">D+</td>
+          <td>Subpar</td>
+          <td>PFAS, additional concerns</td>
+        </tr>
+        <tr>
+          <td>East Hanover</td>
+          <td class="grade-cell grade-d">D</td>
+          <td>Subpar</td>
+          <td>PFOA 13 ppt (own wells, highest in region)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.82rem; color:#6a8aaa; margin-top:0.6rem; font-style:italic;">
+      Note: Grade reflects tap water quality — not the performance of the water supplier.&nbsp;
+      Others may reach different conclusions.&nbsp; Selected municipalities shown for comparison.
+    </p>
+
+    <img class="full-img" src="images/county-map.png" alt="Morris County Tap Water Grade Map" style="margin-top:1.4rem;" />
+    <div class="img-caption">Morris County, NJ — Municipal Tap Water Grade Map (2025)</div>
+  </div>
+
+  <!-- ========== SECTION 10: FILTER RECOMMENDATION ========== -->
+  <div class="report-section" id="filters">
+    <div class="section-label">Our Filter Recommendation</div>
+
+    <div class="filter-box">
+      <p>
+        Given the levels of PFOA, PFOS, and PFHxS in Morristown's tap water, we recommend using a
+        <strong>reverse osmosis (RO) type filter with an NSF/ANSI 58 standard</strong>.&nbsp; For RO systems,
+        we recommend both <strong>re-mineralization</strong> (for improved taste) and <strong>UV light filters</strong>
+        (for added anti-mold and anti-bacteria stages).&nbsp; Alternatively, some Carbon Block filters with an
+        <strong>NSF/ANSI 53 rating</strong> may also be effective.
+      </p>
+
+      <p style="margin-top:0.9rem">
+        <strong>Note:</strong> The Consumer Confidence Report does <em>not</em> indicate active water
+        fluoridation in Morristown.&nbsp; Trace fluoride at 0.09 ppm was detected — far below the NJ
+        optimal level of ~0.7 ppm — meaning it is not providing dental health benefits.&nbsp; If you install
+        an RO filter (which further reduces fluoride), we strongly recommend using a <strong>fluoridated toothpaste</strong>
+        to maintain dental protection.
+      </p>
+
+      <p style="margin-top:0.9rem; font-size:0.9rem; color:#5a7a9a;">
+        Note: Whole-house RO is overkill for most households.&nbsp; An under-sink point-of-use RO unit is
+        typically the most practical and cost-effective solution.
+      </p>
+
+      <div class="filter-img-wrap">
+        <img src="images/filter-images.png" alt="RO and Carbon Block Filters" />
+      </div>
+
+      <p style="margin-top:0.8rem; font-size:0.95rem;">
+        If you would like to find out more about these filters, please visit:
+        <a href="https://www.townwatercheck.com/water-filter-selection" style="color:var(--medium-blue); font-weight:600;">
+          www.townwatercheck.com/water-filter-selection
+        </a>
+      </p>
+
+      <p style="margin-top:1rem; font-style:italic; color:var(--medium-blue);">
+        We hope that our tap water information has proven helpful.
+      </p>
+    </div>
+
+    <img class="full-img" src="images/morristown-image2.png" alt="Illustrated residential scene typical of Morristown, NJ" style="margin-top:1.8rem;" />
+    <div class="img-caption">A serene residential corner, typical of Morristown, NJ — the kind of neighborhood where water quality matters.</div>
+  </div>
+
+  <!-- ========== SECTION 11: NOTES ========== -->
+  <div class="report-section" id="notes">
+    <div class="section-label">Notes</div>
+
+    <ol class="notes-list">
+      <li>Relatively recent discoveries that even miniscule PPT (parts per trillion) levels of PFAS are harmful, and the resulting legislation, have created a very challenging situation for water supply companies as they work towards compliance.</li>
+      <li>Our grading system relates to local tap water quality, not the supplier of that water.</li>
+      <li>The influence of contaminants on health generally relates to chronic, long-term, not acute or immediate effects.&nbsp; We make no claims, positive or negative, regarding tap water safety.</li>
+      <li>The information contained in this report may not reflect the views of our advisors.</li>
+      <li>For additional tap water information, check with your water provider or municipality.</li>
+      <li>Please contact Town Water Check for any errors or omissions.</li>
+      <li>For purposes of consistency, we use EPA limits throughout this report, but may cite state or local limits.&nbsp; We also use the internationally accepted limit of 10 ppb for lead in tap water, rather than the current EPA limit of 15 ppb, as well as the 2024 EPA PFAS levels.</li>
+      <li><strong>Pro Tip:</strong> If using an under-the-sink water filter, you may wish to plumb in your refrigerator water source for purification of ice and fridge water.&nbsp; If so, we suggest removing your current fridge filter, which may require an extra sealing cap.</li>
+    </ol>
+
+    <div class="shared-note">
+      <strong>Special Note:</strong> The data in this report also applies to the following municipalities since they share the same water source:
+      <strong>Hanover Township, NJ; Morris Plains, NJ; Morris Township, NJ.</strong>
+    </div>
+
+    <div class="closing">
+      Town Water Check wishes you a healthy and informed life and a cleaner, more beautiful planet.
+    </div>
+  </div>
+
+</div><!-- end .report-wrapper -->
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div style="margin-bottom:0.9rem;">
+    <img src="images/Logo-TWC.png" alt="TownWaterCheck" style="height:44px; object-fit:contain; background:#fff; padding:4px 8px; border-radius:4px;" />
+  </div>
+  <p>&copy; 2026 TownWaterCheck.com &nbsp;|&nbsp; <a href="https://www.townwatercheck.com">www.townwatercheck.com</a> &nbsp;|&nbsp; Data sources: EPA, state and local public water system data sources.</p>
+  <p style="margin-top:0.4rem; color:#8ecdf5;">Note that all conclusions represent our opinion and we recognize that others may reach different conclusions.&nbsp; Our grade reflects tap water quality — not the performance of the water supplier.</p>
+</footer>
+
+<!-- ===== CHART.JS SCRIPTS ===== -->
+<script>
+// ---- Shared chart defaults ----
+Chart.defaults.font.family = "'Montserrat', sans-serif";
+Chart.defaults.font.size = 12;
+
+const MCL_LINE_PLUGIN = {
+  id: 'mclLine',
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea: { left, right, top, bottom }, scales } = chart;
+    if (!scales.y) return;
+    const y100 = scales.y.getPixelForValue(100);
+    if (y100 < top || y100 > bottom) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([7, 4]);
+    ctx.strokeStyle = '#cc0000';
+    ctx.lineWidth = 2;
+    ctx.moveTo(left, y100);
+    ctx.lineTo(right, y100);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#cc0000';
+    ctx.font = 'bold 10px Montserrat, sans-serif';
+    ctx.fillText('EPA Limit (100%)', left + 4, y100 - 5);
+    ctx.restore();
+  }
+};
+
+// ---- Heavy Metals Chart ----
+(function() {
+  const ctx = document.getElementById('heavyMetalsChart').getContext('2d');
+  const data = {
+    labels: ['Lead\n(10 ppb MCL)', 'Arsenic\n(10 ppb MCL)', 'Chromium\n(100 ppb MCL)', 'Barium\n(2000 ppb MCL)', 'Nickel\n(no MCL)'],
+    values: [13, 5, 2.3, 6, null],  // pct of MCL; null = no MCL
+    colors: ['#119DD9','#119DD9','#119DD9','#119DD9','#cccccc']
+  };
+  const validIndexes = data.values.map((v,i) => v !== null ? i : null).filter(i => i !== null);
+  new Chart(ctx, {
+    type: 'bar',
+    plugins: [MCL_LINE_PLUGIN],
+    data: {
+      labels: validIndexes.map(i => data.labels[i]),
+      datasets: [{
+        label: '% of EPA MCL',
+        data: validIndexes.map(i => data.values[i]),
+        backgroundColor: validIndexes.map(i => data.values[i] >= 100 ? '#b00020' : data.values[i] >= 50 ? '#E9A820' : '#2BB24B'),
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw.toFixed(1)}% of EPA limit`
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 130,
+          title: { display: true, text: '% of EPA Limit (MCL)', color: '#004f80', font: { weight: '700' } },
+          grid: { color: '#e0eef8' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+})();
+
+// ---- PFAS Chart ----
+(function() {
+  const ctx = document.getElementById('pfasChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    plugins: [MCL_LINE_PLUGIN],
+    data: {
+      labels: ['PFOA (4 ppt MCL)', 'PFOS (4 ppt MCL)', 'PFHxS (10 ppt MCL)'],
+      datasets: [{
+        label: '% of EPA MCL',
+        data: [247.5, 127.5, 70],
+        backgroundColor: ['#b00020', '#b00020', '#E9A820'],
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw.toFixed(1)}% of EPA limit`
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 300,
+          title: { display: true, text: '% of EPA Limit (MCL)', color: '#004f80', font: { weight: '700' } },
+          grid: { color: '#e0eef8' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+})();
+
+// ---- Other Contaminants Chart ----
+(function() {
+  const ctx = document.getElementById('otherChart').getContext('2d');
+  const labels = [
+    'Manganese\n(50 ppb secondary)',
+    'TDS\n(500 ppm secondary)',
+    'Sodium\n(50 ppm secondary)',
+    'TTHMs\n(80 ppb MCL)',
+    'HAA5\n(60 ppb MCL)',
+    'Chloride\n(250 ppm secondary)',
+    'Radium\n(5 pCi/L MCL)',
+    'Nitrate\n(10 ppm MCL)',
+    'Chlorine\n(4 ppm MRDL)',
+    'Uranium\n(30 ppb MCL)'
+  ];
+  const pcts = [240, 138, 128, 58.1, 57.5, 96, 54, 39, 38, 13];
+  const colors = pcts.map(v => v >= 100 ? '#cc5500' : v >= 50 ? '#E9A820' : '#2BB24B');
+
+  new Chart(ctx, {
+    type: 'bar',
+    plugins: [MCL_LINE_PLUGIN],
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '% of Standard',
+        data: pcts,
+        backgroundColor: colors,
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw.toFixed(1)}% of standard`
+          }
+        },
+        mclLine: { axis: 'x' }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          max: 280,
+          title: { display: true, text: '% of Standard', color: '#004f80', font: { weight: '700' } },
+          grid: { color: '#e0eef8' }
+        },
+        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Override MCL line plugin for horizontal bar
+  const chart = Chart.getChart('otherChart');
+  if (chart) {
+    chart._plugins = chart._plugins || [];
+  }
+})();
+
+// Override MCL_LINE_PLUGIN for horizontal chart
+const horizontalMCLPlugin = {
+  id: 'mclLineHoriz',
+  afterDatasetsDraw(chart) {
+    if (chart.canvas.id !== 'otherChart') return;
+    const { ctx, chartArea: { left, right, top, bottom }, scales } = chart;
+    if (!scales.x) return;
+    const x100 = scales.x.getPixelForValue(100);
+    if (x100 < left || x100 > right) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([7, 4]);
+    ctx.strokeStyle = '#cc0000';
+    ctx.lineWidth = 2;
+    ctx.moveTo(x100, top);
+    ctx.lineTo(x100, bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#cc0000';
+    ctx.font = 'bold 10px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Limit', x100, top - 4);
+    ctx.restore();
+  }
+};
+
+// Re-register for the other chart
+const otherChartEl = document.getElementById('otherChart');
+if (otherChartEl) {
+  const existingChart = Chart.getChart(otherChartEl);
+  if (existingChart) {
+    existingChart.config.plugins = (existingChart.config.plugins || []).filter(p => p.id !== 'mclLine');
+    existingChart.config.plugins.push(horizontalMCLPlugin);
+    existingChart.update();
+  }
+}
+</script>
+
+<!-- ===== PDF & EMAIL SCRIPTS ===== -->
+<script>
+function downloadPDF() {
+  const toolbar = document.getElementById('toolbar');
+  toolbar.style.display = 'none';
+  const opt = {
+    margin: [0.4, 0.4, 0.4, 0.4],
+    filename: 'Morristown-NJ-Tap-Water-Quality-Report.pdf',
+    image: { type: 'jpeg', quality: 0.95 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+  html2pdf().set(opt).from(document.getElementById('report-content')).save()
+    .then(() => { toolbar.style.display = ''; });
+}
+
+function emailReport() {
+  const subject = encodeURIComponent('Morristown, NJ Tap Water Quality Report — TownWaterCheck');
+  const body = encodeURIComponent(
+    'I wanted to share this tap water quality report for Morristown, NJ from TownWaterCheck.com.\n\n' +
+    'Tap Water Grade: C- (Fair)\n' +
+    'Key findings: PFOA at 9.9 ppt (248% of EPA limit), PFOS at 5.1 ppt (128% of EPA limit).\n\n' +
+    'Full report: https://www.townwatercheck.com/nj/morristown\n\n' +
+    'Data sources: EPA, state and local public water system data sources.\n' +
+    '— Shared via TownWaterCheck.com'
+  );
+  window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+}
+</script>
+
+</body>
+</html>
